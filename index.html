@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HYBRO QUIZ</title>
+<meta name="claude:search" content="HYBRO QUIZ es un test de 10 preguntas sobre por qué entrenas. Respondes una pregunta por pantalla y obtienes la mezcla de tus motivos (pertenencia, estatus, disciplina e imitación) en porcentajes, con una decisión práctica. Fondo carbón, texto blanco en mayúsculas condensadas y acentos dorados, pensado para móvil. Parecido a un quiz de personalidad.">
+<!-- Vista previa al compartir el enlace (WhatsApp, Instagram, X...) -->
+<meta name="description" content="10 preguntas, 1 minuto. Descubre qué te mueve cuando entrenas: Tribu, Podio, Monje o Eco.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://morwax16.github.io/hybro_quiz/">
+<meta property="og:title" content="HYBRO QUIZ · ¿Por qué entrenas?">
+<meta property="og:description" content="10 preguntas, 1 minuto. Descubre qué te mueve cuando entrenas: Tribu, Podio, Monje o Eco.">
+<meta property="og:image" content="https://morwax16.github.io/hybro_quiz/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#141414">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23141414'/%3E%3Ctext x='16' y='24' font-family='Impact,sans-serif' font-size='22' fill='%23FFD60A' text-anchor='middle'%3EH%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* ===== 1. COLORES Y BASE (identidad @marcmorex) =====
+   Blanco para el texto, dorado SOLO para lo importante, carbón de fondo.
+   Si cambias un color aquí, cambia en toda la app. */
+:root{
+  color-scheme:dark;
+  --bg:#141414;      /* carbón: nunca negro puro */
+  --card:#1f1f1f;    /* carbón un poco más claro para las tarjetas */
+  --ink:#FFFFFF;     /* texto base blanco */
+  --soft:#b5b5b5;    /* texto secundario */
+  --gold:#FFD60A;    /* acento: solo palabras clave y números */
+  --line:#2e2e2e;
+}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:520px;margin:0 auto;padding:24px 18px 48px;min-height:100svh;display:flex;flex-direction:column}
+/* Anton en mayúsculas para todo lo que "grita": títulos, preguntas, botones, etiquetas */
+h1,h2,h3,.tag,.big,button,.row span,.row b,#count{font-family:Anton,"Bebas Neue",Impact,sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.01em}
+h1,h2{line-height:1.05;margin:0;text-shadow:0 2px 6px rgba(20,20,20,.5)}
+h1{font-size:clamp(44px,12vw,60px);margin:6px 0 4px}
+h2{font-size:clamp(28px,8vw,38px)}
+.gold{color:var(--gold)}
+p{margin:0 0 12px}
+.soft{color:var(--soft)}
+.hidden{display:none!important}
+
+/* ===== 2. BOTONES ===== */
+button{cursor:pointer;border:0;border-radius:12px;min-height:56px;padding:14px 18px;width:100%;text-align:left;font-size:20px;line-height:1.15}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.main-btn{background:var(--gold);color:#141414;text-align:center;font-size:24px}
+.ghost{background:transparent;color:var(--ink);text-align:center;border:2px solid var(--line)}
+/* Las respuestas van en letra normal para que se lean bien frases largas */
+.option{font:600 16px/1.4 Inter,system-ui,sans-serif;text-transform:none;letter-spacing:0;background:var(--card);color:var(--ink);border:2px solid transparent;margin-bottom:10px;transition:border-color .12s,transform .12s}
+.option:hover{border-color:var(--gold)}
+.option:active{transform:scale(.97)}
+
+/* ===== 3. PORTADA ===== */
+#intro{flex:1;display:flex;flex-direction:column;justify-content:center;gap:18px}
+.tag{color:var(--gold);font-size:20px}
+
+/* ===== 4. PREGUNTAS ===== */
+#count{color:var(--soft);font-size:16px;margin:0}
+.qtop{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px}
+.qtop #count{order:2}
+.back{width:auto;min-height:44px;padding:8px 0;background:none;color:var(--soft);font-size:16px}
+.back:hover{color:var(--ink)}
+/* 2. La respuesta elegida se ilumina antes de pasar */
+.option.picked{border-color:var(--gold);background:#2a2610}
+#options.locked{pointer-events:none}
+/* 3. Botón para ir directo a compartir */
+
+.bar{height:6px;background:var(--line);border-radius:9px;overflow:hidden;margin:8px 0 28px}
+.bar span{display:block;height:100%;background:var(--gold);transition:width .3s}
+#qtext{margin-bottom:22px}
+.hint{font-size:14px;color:var(--soft);margin:0}
+/* Golpe de entrada (como los rótulos): de 105 % a 100 % */
+.pop{animation:pop .12s ease-out}
+@keyframes pop{from{transform:scale(1.05)}to{transform:scale(1)}}
+
+/* ===== 5. RESULTADO ===== */
+.result-head{background:var(--card);border-radius:18px;padding:22px;margin-bottom:22px}
+.big{font-size:clamp(48px,15vw,64px);line-height:1}
+.pct{font-family:Anton,Impact,sans-serif;font-size:28px;color:var(--gold)}
+.row{display:grid;grid-template-columns:6.5em minmax(0,1fr) 3em;align-items:center;gap:10px;margin:8px 0}
+.row span,.row b{font-size:17px}
+.row .track{height:12px;background:var(--line);border-radius:9px;overflow:hidden}
+.row .fill{height:100%;border-radius:9px;background:var(--ink)}
+.row.top .fill{background:var(--gold)}
+.row.top b{color:var(--gold)}
+.row b{text-align:right}
+section.block{margin:0 0 18px}
+section.block h3{margin:0 0 4px;font-size:18px;color:var(--ink)}
+.decision{background:var(--gold);color:#141414;border-radius:14px;padding:16px 18px;font-weight:600}
+.decision h3{color:#141414!important}
+.ask{font-family:Anton,Impact,sans-serif;text-transform:uppercase;color:var(--ink);border-left:4px solid var(--gold);padding-left:12px;font-size:20px;line-height:1.2;margin-top:4px}
+.note{font-size:13px;color:var(--soft);border-top:1px solid var(--line);padding-top:14px;margin-top:8px}
+.actions{display:grid;gap:8px;margin-top:8px}
+.icon{width:56px;height:56px;color:var(--gold);margin-bottom:10px}
+.icon svg{width:100%;height:100%;display:block}
+.story{margin-top:26px;text-align:center}
+.story p:empty{display:none}
+.story h3{font-size:22px;margin:0 0 12px}
+.story img{width:min(100%,280px);aspect-ratio:9/16;border-radius:14px;border:1px solid var(--line);display:block;margin:0 auto 12px;background:var(--card)}
+.story .soft{font-size:14px}
+#save,#share{margin-top:8px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+  <!-- PANTALLA 1: portada -->
+  <div id="intro">
+    <p class="tag">HYBRO QUIZ</p>
+    <h1>¿Por qué <span class="gold">entrenas</span>?</h1>
+    <p class="soft">10 preguntas, 1 minuto. Descubre qué te mueve de verdad cuando entrenas y qué decisión te toca tomar.</p>
+    <p class="hint">En cada pregunta, elige la respuesta que más se parezca a ti, aunque no encaje al 100 %.</p>
+    <button class="main-btn" id="start">Empezar</button>
+  </div>
+
+  <!-- PANTALLA 2: preguntas -->
+  <div id="quiz" class="hidden">
+    <div class="qtop"><button class="back hidden" id="back" aria-label="Volver a la pregunta anterior">← Atrás</button><p class="soft" id="count"></p></div>
+    <div class="bar"><span id="progress"></span></div>
+    <h2 id="qtext"></h2>
+    <div id="options"></div>
+  </div>
+
+  <!-- PANTALLA 3: resultado -->
+  <div id="result" class="hidden"></div>
+
+</main>
+
+<script>
+{
+/* =====================================================
+   A. LOS DATOS: perfiles, preguntas y textos.
+   Todo el contenido vive aquí, separado de la lógica.
+   Si quieres cambiar una frase, solo tocas esta parte.
+   ===================================================== */
+
+// Los 4 perfiles. La clave corta (T, E, M, Es) es la que usan las respuestas.
+const PROFILES = {
+  T:  {name:'La Tribu',      short:'Tribu',      tag:'pertenencia'},
+  E:  {name:'El Podio',      short:'Podio',      tag:'estatus'},
+  M:  {name:'El Monje',      short:'Monje',      tag:'disciplina'},
+  Es: {name:'El Eco',        short:'Eco',        tag:'imitación'}
+};
+
+// Iconos de cada perfil (SVG simple, se pintan en dorado).
+// Se usan en la pantalla de resultado y en la tarjeta de stories.
+const ICONS = {
+  T:  '<circle cx="12" cy="8" r="3"/><circle cx="4.8" cy="10" r="2.2"/><circle cx="19.2" cy="10" r="2.2"/><path d="M6.5 20a5.5 5.5 0 0 1 11 0M1.5 19a3.5 3.5 0 0 1 3.5-3.5M22.5 19a3.5 3.5 0 0 0-3.5-3.5"/>',
+  E:  '<path d="M8.5 21V8h7v13M2.5 21v-8h6M15.5 21v-5h6v5M1.5 21h21"/>',
+  M:  '<circle cx="12" cy="12" r="9.5"/><path d="M7.5 12.5l3 3 6-6.5"/>',
+  Es: '<circle cx="5" cy="12" r="2.2"/><path d="M10 7.5a6.5 6.5 0 0 1 0 9M14 4.5a11 11 0 0 1 0 15M18 2a15 15 0 0 1 0 20"/>',
+  mix:'<circle cx="7" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><circle cx="7" cy="17" r="3"/><circle cx="17" cy="17" r="3"/>'
+};
+// Envuelve el dibujo en una etiqueta <svg> completa del color que le digamos
+const svgOf = (k, color='currentColor') =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]}</svg>`;
+
+// Las 10 preguntas. Cada respuesta dice a qué perfil suma (p).
+const QUESTIONS = [
+  {q:'¿Qué te hizo empezar a entrenar? (O qué te está haciendo empezar)', a:[
+    {t:'Alguien de mi entorno: amigos, pareja, familia o un grupo.', p:'T'},
+    {t:'Quería un cambio que se notara: en el cuerpo, en las marcas o en cómo me ven.', p:'E'},
+    {t:'Necesitaba un hábito, algo que pusiera orden en mi vida.', p:'M'},
+    {t:'Alguien me inspiró: un deportista, un creador, una película o un conocido.', p:'Es'}]},
+  {q:'Un día sin ganas, ¿qué pesa más para que acabes entrenando?', a:[
+    {t:'No fallar a la gente con la que entreno o que cuenta conmigo.', p:'T'},
+    {t:'No perder lo que he conseguido hasta ahora.', p:'E'},
+    {t:'La costumbre: si toca, se hace, con ganas o sin ellas.', p:'M'},
+    {t:'Pensar en la persona a la que me quiero parecer.', p:'Es'}]},
+  {q:'Después de un buen entreno, lo que más te apetece es…', a:[
+    {t:'Compartirlo con quien estaba o contárselo a los míos.', p:'T'},
+    {t:'Que quede constancia: una foto, una marca, algo que pueda enseñar.', p:'E'},
+    {t:'Tachar el día y pensar en el siguiente.', p:'M'},
+    {t:'Compararme con quien admiro y ver cuánto me falta.', p:'Es'}]},
+  {q:'¿Qué tiene que tener el sitio donde entrenas (gym, club, calle o casa)?', a:[
+    {t:'Buen ambiente y gente con la que conectar.', p:'T'},
+    {t:'Nivel: que se entrene en serio y que estar ahí diga algo de mí.', p:'E'},
+    {t:'Que me ponga fácil ser constante: cerca, a mi horario o sin excusas.', p:'M'},
+    {t:'Que se parezca a cómo entrenan las personas que sigo.', p:'Es'}]},
+  {q:'¿Cómo eliges tu ropa y tu material de entreno?', a:[
+    {t:'Suelo llevar cosas del grupo: camisetas de club, de equipo o de carreras.', p:'T'},
+    {t:'Me gusta ir bien: que me quede bien y diga algo de mí.', p:'E'},
+    {t:'Lo cómodo y práctico, sin pensarlo mucho.', p:'M'},
+    {t:'Me inspiro en lo que llevan las personas que sigo.', p:'Es'}]},
+  {q:'Si a partir de mañana entrenaras siempre solo y sin que nadie lo supiera…', a:[
+    {t:'Me costaría mucho más: lo que me engancha es la gente.', p:'T'},
+    {t:'Perdería parte de la gracia: me gusta que se vea el progreso.', p:'E'},
+    {t:'Seguiría igual: entreno para mí.', p:'M'},
+    {t:'Me faltaría alguien en quien fijarme.', p:'Es'}]},
+  {q:'Cuando no sabes qué hacer en tu entreno…', a:[
+    {t:'Pregunto a gente cercana que entrena.', p:'T'},
+    {t:'Busco lo que dé resultados rápidos y visibles.', p:'E'},
+    {t:'Me guío por mi plan y por mis propios registros.', p:'M'},
+    {t:'Miro lo que hacen los deportistas o creadores que admiro.', p:'Es'}]},
+  {q:'¿Qué echarías más de menos si dejaras de entrenar?', a:[
+    {t:'La gente y el ambiente.', p:'T'},
+    {t:'Mi físico, mis marcas y lo que he logrado.', p:'E'},
+    {t:'El orden y la rutina que me da.', p:'M'},
+    {t:'Sentir que me acerco a la persona que me inspira.', p:'Es'}]},
+  {q:'¿Con qué frase te identificas más?', a:[
+    {t:'«Entreno mejor acompañado.»', p:'T'},
+    {t:'«Me gusta que el esfuerzo se note.»', p:'E'},
+    {t:'«Entreno aunque no me apetezca.»', p:'M'},
+    {t:'«Me inspiran los que ya están donde quiero llegar.»', p:'Es'}]},
+  // La última es la pregunta ANCLA: vale más y desempata.
+  {q:'Si solo pudieras quedarte con una razón para entrenar:', anchor:true, a:[
+    {t:'La gente con la que lo comparto.', p:'T'},
+    {t:'Lo que consigo y se nota.', p:'E'},
+    {t:'La constancia y el orden que me da.', p:'M'},
+    {t:'Parecerme a quien admiro.', p:'Es'}]}
+];
+
+// Texto de cada perfil cuando sale como PRINCIPAL.
+const RESULTS = {
+  T:{title:'Entrenas por tu gente.',
+     moves:'El entreno es tu plaza del pueblo. Vas a sudar, pero también a ver a los tuyos.',
+     strength:'Eres constante sin esfuerzo, porque faltar es fallarle al grupo.',
+     risk:'Si el grupo se disuelve o cambia de horario, tú también caes.',
+     decision:'Ten un entreno a la semana que hagas solo. Es tu seguro por si algún día falla el grupo.',
+     theory:'Durkheim llamó «efervescencia colectiva» a la energía que solo aparece cuando un grupo hace algo a la vez, como sufrir juntos una serie. Tönnies distinguía la comunidad, unida por vínculos y confianza, de la sociedad, unida por interés. Para ti, entrenar es encontrar comunidad en un mundo que funciona como sociedad.',
+     ask:'Si mañana cambiara toda la gente con la que entrenas, ¿seguirías yendo?'},
+  E:{title:'Entrenas para que se note.',
+     moves:'El progreso cuenta cuando se ve: la marca, el físico, la medalla.',
+     strength:'Tienes objetivos claros y medibles, y eso acelera.',
+     risk:'Si nadie lo ve, cuesta más. Además, compararte siempre con los de arriba quema.',
+     decision:'Ponte un objetivo que no vayas a enseñar a nadie y cúmplelo. Así entrenas también para ti.',
+     theory:'Veblen habló del «consumo ostentoso»: hacer cosas para que se vea tu posición. Bourdieu mostró que el cuerpo y los gustos también marcan de dónde vienes, y Goffman, que en la vida diaria todos actuamos ante un público. Hoy, una marca en press banca hace el papel que antes hacía un reloj caro.',
+     ask:'Si nadie pudiera ver nunca tu progreso, ¿entrenarías igual?'},
+  M:{title:'Entrenas porque toca.',
+     moves:'El entreno ordena tu vida. Es como lavarte los dientes: no se negocia.',
+     strength:'La constancia. Ganas a largo plazo.',
+     risk:'Rigidez. Entrenar lesionado o agotado solo por no romper la racha.',
+     decision:'Programa los descansos como si fueran entrenos. Descansar también es cumplir.',
+     theory:'Weber describió el «ascetismo»: vivir con método y sacrificio como prueba de valía, hasta que esa disciplina se vuelve una «jaula de hierro». Foucault estudió cómo horarios, repeticiones y control fabrican «cuerpos dóciles». Tu app con rachas y check diario tiene algo de las dos cosas.',
+     ask:'¿Tu rutina está a tu servicio, o tú al servicio de tu rutina?'},
+  Es:{title:'Entrenas por alguien.',
+     moves:'Tienes referentes, y copiar a quien admiras es la forma más rápida de aprender.',
+     strength:'Aprendes rápido y te inspiras con facilidad.',
+     risk:'Entrenar el plan de otro, con un cuerpo, una vida y un nivel distintos a los tuyos.',
+     decision:'De lo que copias, quédate con lo que te funciona a ti. Apunta qué te hace progresar y descarta lo que no.',
+     theory:'Weber explicaba que copiar algo por puro reflejo no es acción social, pero copiarlo porque «está de moda» o porque es «lo que se lleva» sí, porque le das sentido. Simmel añadió que la moda nos empuja a dos cosas a la vez: parecernos a otros para pertenecer y distinguirnos de ellos.',
+     ask:'De lo que copias de tus referentes, ¿qué es realmente tuyo?'}
+};
+
+// NUEVO (para que el resultado sea más específico): qué añade cada perfil
+// cuando aparece como SEGUNDO motor.
+const SECOND = {
+  T:'Tu segundo motor es la gente: cuando flojees, entrena acompañado.',
+  E:'Tu segundo motor es que se vea: un objetivo con fecha y público te reactiva.',
+  M:'Tu segundo motor es la rutina: fija días y horas y no los negocies.',
+  Es:'Tu segundo motor son tus referentes: elige uno con una vida parecida a la tuya.'
+};
+
+const MIXED = {
+  title:'Entrenas por varias razones a la vez.',
+  moves:'Un poco de todo: gente, objetivos, rutina y referentes.',
+  strength:'Si falla una razón, te sostienen las otras.',
+  risk:'No tener claro qué te mueve hace más difícil elegir qué priorizar.',
+  decision:'Mira tus dos porcentajes más altos y apóyate en ellos cuando flojees.'
+};
+
+/* =====================================================
+   B. EL ESTADO: lo que la app "recuerda" mientras juegas.
+   ===================================================== */
+let current = 0;        // en qué pregunta vamos (0 = la primera)
+let answers = [];       // la respuesta elegida en cada pregunta ('T', 'E'...)
+
+/* =====================================================
+   C. LA LÓGICA: funciones que hacen el trabajo.
+   ===================================================== */
+const $ = id => document.getElementById(id);   // atajo para buscar elementos
+
+// Mezcla un array al azar (para que las respuestas no salgan siempre en el mismo orden)
+function shuffle(list){
+  const copy = [...list];
+  for(let i = copy.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+// Cambia de pantalla: enseña una y esconde las otras
+function show(screen){
+  ['intro','quiz','result'].forEach(id => $(id).classList.toggle('hidden', id !== screen));
+  window.scrollTo(0,0);
+}
+
+// Pinta la pregunta actual
+function renderQuestion(){
+  const item = QUESTIONS[current];
+  $('count').textContent = `Pregunta ${current + 1} de ${QUESTIONS.length}`;
+  $('progress').style.width = (current / QUESTIONS.length * 100) + '%';
+  $('qtext').textContent = item.q;
+  $('qtext').classList.remove('pop'); void $('qtext').offsetWidth; $('qtext').classList.add('pop');
+  $('options').innerHTML = '';
+  $('options').classList.remove('locked');
+  $('back').classList.toggle('hidden', current === 0);   // en la 1ª pregunta no hay "atrás"
+  shuffle(item.a).forEach(ans => {
+    const b = document.createElement('button');
+    b.className = 'option';
+    b.textContent = ans.t;
+    if(answers[current] === ans.p) b.classList.add('picked');   // si vuelves atrás, ves lo que elegiste
+    b.onclick = () => choose(ans.p, b);
+    $('options').appendChild(b);
+  });
+}
+
+// Guarda la respuesta y pasa a la siguiente (o al resultado)
+// El toque se ilumina 250 ms y, mientras, las respuestas quedan bloqueadas
+// (así un doble toque rápido no responde la pregunta siguiente sin leerla).
+function choose(profile, btn){
+  if($('options').classList.contains('locked')) return;
+  $('options').classList.add('locked');
+  btn.classList.add('picked');
+  answers[current] = profile;
+  setTimeout(() => {
+    current++;
+    if(current < QUESTIONS.length) renderQuestion();
+    else renderResult();
+  }, 250);
+}
+
+// Volver a la pregunta anterior (su respuesta queda marcada para cambiarla si quieres)
+function goBack(){
+  if(current === 0) return;
+  current--;
+  renderQuestion();
+}
+
+// EL CORAZÓN: cuenta los puntos y calcula porcentajes
+function score(){
+  const points = {T:0, E:0, M:0, Es:0};
+  answers.forEach((p, i) => {
+    points[p] += QUESTIONS[i].anchor ? 1.5 : 1;   // la ancla vale 1,5
+  });
+  const total = Object.values(points).reduce((a,b) => a + b, 0);
+  const anchor = answers[QUESTIONS.length - 1];
+
+  // Ordena de mayor a menor. Si hay empate, gana el de la pregunta ancla.
+  const ranking = Object.keys(points)
+    .map(k => ({k, pct: Math.round(points[k] / total * 100)}))
+    .sort((a,b) => (b.pct - a.pct) || ((b.k === anchor) - (a.k === anchor)));
+
+  return ranking;
+}
+
+// Pinta la pantalla de resultado
+function renderResult(){
+  const ranking = score();
+  const [first, second] = ranking;
+  const mixed = first.pct < 35;                       // ninguno domina
+  const r = mixed ? MIXED : RESULTS[first.k];
+  const name = mixed ? 'Mezcla equilibrada' : PROFILES[first.k].name;
+
+  // Barras de los 4 perfiles
+  const bars = ranking.map((x, i) => `
+    <div class="row${i === 0 ? ' top' : ''}">
+      <span>${PROFILES[x.k].short}</span>
+      <div class="track"><div class="fill" style="width:${x.pct}%"></div></div>
+      <b>${x.pct}%</b>
+    </div>`).join('');
+
+  $('result').innerHTML = `
+    <p class="tag">HYBRO QUIZ · Tu resultado</p>
+    <div class="result-head">
+      <p class="soft">${mixed ? 'Ningún motor domina' : 'Tu motor principal'}</p>
+      <div class="icon">${svgOf(mixed ? 'mix' : first.k)}</div>
+      <div class="big">${name}</div>
+      ${mixed ? '' : `<p><span class="pct">${first.pct}%</span> <span class="soft">${PROFILES[first.k].tag}</span></p>`}
+      <h2 style="margin:10px 0 16px">${r.title}</h2>
+      ${bars}
+    </div>
+    <section class="block"><h3>Qué te mueve</h3><p>${r.moves}</p></section>
+    <section class="block"><h3>Tu fuerza</h3><p>${r.strength}</p></section>
+    <section class="block"><h3>Tu riesgo</h3><p>${r.risk}</p></section>
+    ${mixed ? '' : `<section class="block"><h3>Tu segundo motor: ${PROFILES[second.k].name} (${second.pct}%)</h3><p>${SECOND[second.k]}</p></section>`}
+    <section class="block decision"><h3>La decisión que te toca</h3><p style="margin:0">${r.decision}</p></section>
+    ${r.theory ? `<section class="block"><h3>La mirada sociológica</h3><p>${r.theory}</p><p class="ask">${r.ask}</p></section>` : ''}
+    <p class="note">Este test es una interpretación sociológica para pensar sobre tu entrenamiento. No es un diagnóstico psicológico ni mide tu rendimiento físico.</p>
+    <div class="story">
+      <h3>Tu tarjeta para stories</h3>
+      <img id="card" alt="Tarjeta con tu resultado de HYBRO QUIZ">
+      <button class="main-btn" id="share">Compartir</button>
+      <button class="ghost hidden" id="save">Descargar mi resultado</button>
+      
+    </div>
+    <div class="actions">
+      <button class="ghost" id="again">Repetir el test</button>
+    </div>`;
+  $('again').onclick = restart;
+  show('result');
+  makeCard(ranking, mixed ? 'mix' : first.k, name);
+}
+
+/* =====================================================
+   C2. LA TARJETA PARA STORIES (1080 x 1920 px)
+   Dibujamos la imagen en un <canvas>, como en una hoja en blanco,
+   y luego la convertimos en un PNG.
+   ===================================================== */
+const W = 1080, H = 1920;
+let cardCanvas = null, cardName = '';
+
+// Convierte el icono SVG en una imagen que el canvas puede pintar
+function iconImage(k){
+  return new Promise(res => {
+    const img = new Image();
+    img.onload = () => res(img);
+    img.onerror = () => res(null);
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgOf(k, '#FFD60A'));
+  });
+}
+
+// Escribe texto centrado con la sombra suave de la identidad
+function text(ctx, str, y, size, color){
+  ctx.font = `${size}px Anton, Impact, sans-serif`;
+  ctx.fillStyle = color;
+  ctx.textAlign = 'center';
+  ctx.shadowColor = 'rgba(20,20,20,.5)'; ctx.shadowBlur = 8; ctx.shadowOffsetY = 4;
+  ctx.fillText(str.toUpperCase(), W/2, y, W - 160);   // el último número evita que se salga
+  ctx.shadowColor = 'transparent';
+}
+
+async function makeCard(ranking, key, name){
+  try{ await document.fonts.load('100px Anton'); }catch(e){}   // esperamos a tener Anton
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const ctx = c.getContext('2d');
+  const GOLD = '#FFD60A', WHITE = '#FFFFFF';
+
+  ctx.fillStyle = '#141414'; ctx.fillRect(0, 0, W, H);          // fondo carbón
+
+  text(ctx, 'HYBRO QUIZ', 330, 60, GOLD);
+  text(ctx, '¿Por qué entreno?', 420, 72, WHITE);
+
+  const icon = await iconImage(key);
+  if(icon) ctx.drawImage(icon, W/2 - 110, 500, 220, 220);
+
+  text(ctx, key === 'mix' ? 'Mi resultado' : 'Mi motor', 850, 56, WHITE);
+  text(ctx, name, 1010, 150, WHITE);
+  if(key !== 'mix') text(ctx, ranking[0].pct + '%', 1190, 160, GOLD);
+
+  // Barras de los 4 perfiles
+  ranking.forEach((x, i) => {
+    const y = (key === 'mix' ? 1160 : 1300) + i * 95, top = i === 0;
+    ctx.font = '48px Anton, Impact, sans-serif';
+    ctx.textAlign = 'left'; ctx.fillStyle = top ? GOLD : WHITE;
+    ctx.fillText(PROFILES[x.k].short.toUpperCase(), 120, y + 18);
+    ctx.textAlign = 'right';
+    ctx.fillText(x.pct + '%', 960, y + 18);
+    ctx.fillStyle = '#2e2e2e'; ctx.fillRect(420, y - 10, 420, 26);
+    ctx.fillStyle = top ? GOLD : WHITE; ctx.fillRect(420, y - 10, 420 * x.pct / 100, 26);
+  });
+
+  const cta = key === 'mix' ? 1600 : 1720;           // en "Mezcla" todo sube para no dejar huecos
+  text(ctx, '¿Y tú? Haz el test', cta, 64, WHITE);
+
+  cardCanvas = c; cardName = name;
+  $('card').src = c.toDataURL('image/png');
+  setupSave();
+}
+
+// Botones de la tarjeta. Funcionan en dos sitios distintos:
+//  - Dentro de Claude: Claude no deja descargar directamente, así que pedimos permiso con claude.use('downloads').
+//  - En una web normal (GitHub Pages): usamos la descarga estándar del navegador y, si el móvil lo permite,
+//    el botón "Compartir" abre directamente Instagram, WhatsApp, etc.
+function cardFileName(){
+  return 'hybro-quiz-' + cardName.toLowerCase().replace(/\s+/g,'-') + '.png';
+}
+
+const TEST_URL = 'https://morwax16.github.io/hybro_quiz/';
+
+// Botón dorado: comparte el ENLACE del test.
+//  - Móvil: abre el menú de compartir (WhatsApp, Instagram, etc.).
+//  - Ordenador o dentro de Claude: copia el enlace y avisa.
+// Botón "Compartir": abre el menú de compartir del propio móvil, con las apps de cada persona
+// (WhatsApp, Instagram, Telegram...). Solo se envía el ENLACE: quien lo pulse empieza el test.
+// En un ordenador sin ese menú, copia el enlace y el botón dice "Enlace copiado" 2 segundos.
+function setupShareLink(){
+  const share = $('share');
+  if(!share) return;
+  share.onclick = async () => {
+    if(navigator.share){
+      try{ await navigator.share({title:'HYBRO QUIZ', text:'¿Por qué entrenas? Haz el test:', url: TEST_URL}); }
+      catch(e){}                                   // cerró el menú: no pasa nada
+      return;
+    }
+    try{ await navigator.clipboard.writeText(TEST_URL); share.textContent = 'Enlace copiado'; }
+    catch(e){ share.textContent = TEST_URL.replace('https://',''); }
+    setTimeout(() => share.textContent = 'Compartir', 2000);
+  };
+}
+
+async function setupSave(){
+  setupShareLink();
+  const save = $('save');
+  if(!save) return;
+  const inClaude = !!(window.claude && claude.use);
+
+  // 1) Dentro de Claude
+  if(inClaude){
+    const downloads = await claude.use('downloads').catch(() => null);
+    if(!downloads) return;                       // sin permiso: no enseñamos el botón
+    save.classList.remove('hidden');
+    save.onclick = () => cardCanvas.toBlob(async blob => {
+      try{ await downloads.save({filename: cardFileName(), data: blob}); }catch(e){}
+    }, 'image/png');
+    return;
+  }
+
+  // 2) En una web normal: descarga clásica con un enlace invisible
+  save.classList.remove('hidden');
+  save.onclick = () => {
+    const a = document.createElement('a');
+    a.href = cardCanvas.toDataURL('image/png');
+    a.download = cardFileName();
+    document.body.appendChild(a); a.click(); a.remove();
+  };
+}
+
+function restart(){
+  current = 0; answers = [];
+  renderQuestion(); show('quiz');
+}
+
+/* =====================================================
+   D. ARRANQUE: qué pasa al pulsar "Empezar".
+   ===================================================== */
+$('start').onclick = restart;
+$('back').onclick = goBack;
+}
+</script>
+</body>
+</html>

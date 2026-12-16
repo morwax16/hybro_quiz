@@ -37,7 +37,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-
 main{max-width:520px;margin:0 auto;padding:24px 18px 48px;min-height:100svh;display:flex;flex-direction:column}
 /* Anton en mayúsculas para todo lo que "grita": títulos, preguntas, botones, etiquetas */
 h1,h2,h3,.tag,.big,button,.row span,.row b,#count{font-family:Anton,"Bebas Neue",Impact,sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.01em}
-h1,h2{line-height:1.05;margin:0;text-shadow:0 2px 6px rgba(20,20,20,.5)}
+h1,h2{line-height:1.15;margin:0;text-shadow:0 2px 6px rgba(20,20,20,.5)}
 h1{font-size:clamp(44px,12vw,60px);margin:6px 0 4px}
 h2{font-size:clamp(28px,8vw,38px)}
 .gold{color:var(--gold)}
@@ -64,7 +64,6 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .qtop{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px}
 .qtop #count{order:2}
 .back{width:auto;min-height:44px;padding:8px 0;background:none;color:var(--soft);font-size:16px}
-.back:hover{color:var(--ink)}
 /* 2. La respuesta elegida se ilumina antes de pasar */
 .option.picked{border-color:var(--gold);background:#2a2610}
 #options.locked{pointer-events:none}
@@ -74,13 +73,10 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .bar span{display:block;height:100%;background:var(--gold);transition:width .3s}
 #qtext{margin-bottom:22px}
 .hint{font-size:14px;color:var(--soft);margin:0}
-/* Golpe de entrada (como los rótulos): de 105 % a 100 % */
-.pop{animation:pop .12s ease-out}
-@keyframes pop{from{transform:scale(1.05)}to{transform:scale(1)}}
 
 /* ===== 5. RESULTADO ===== */
 .result-head{background:var(--card);border-radius:18px;padding:22px;margin-bottom:22px}
-.big{font-size:clamp(48px,15vw,64px);line-height:1}
+.big{font-size:clamp(48px,15vw,64px);line-height:1.1}
 .pct{font-family:Anton,Impact,sans-serif;font-size:28px;color:var(--gold)}
 .row{display:grid;grid-template-columns:6.5em minmax(0,1fr) 3em;align-items:center;gap:10px;margin:8px 0}
 .row span,.row b{font-size:17px}
@@ -104,6 +100,18 @@ section.block h3{margin:0 0 4px;font-size:18px;color:var(--ink)}
 .story img{width:min(100%,280px);aspect-ratio:9/16;border-radius:14px;border:1px solid var(--line);display:block;margin:0 auto 12px;background:var(--card)}
 .story .soft{font-size:14px}
 #save,#share{margin-top:8px}
+/* ===== EFECTOS COMUNES: idénticos en HYBRO QUIZ, WEEK y SCORE (se unirán en una app) =====
+   Al pulsar cualquier botón se hunde un poco (97 %); el dorado brilla al pasar por encima;
+   al cambiar de pantalla, el título entra con un golpe como los rótulos (105 % → 100 %). */
+button{transition:transform .12s,filter .15s,border-color .15s,background .15s,color .15s}
+button:active{transform:scale(.97)}
+.main-btn:hover{filter:brightness(1.05)}
+.ghost:hover{border-color:var(--soft)}
+.back{display:inline-flex;align-items:center;gap:6px}
+.back span{font-family:Inter,system-ui,sans-serif;font-size:18px;line-height:1}
+.back:hover{color:var(--ink)}
+.pop{animation:pop .12s ease-out}
+@keyframes pop{from{transform:scale(1.05)}to{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -121,7 +129,7 @@ section.block h3{margin:0 0 4px;font-size:18px;color:var(--ink)}
 
   <!-- PANTALLA 2: preguntas -->
   <div id="quiz" class="hidden">
-    <div class="qtop"><button class="back hidden" id="back" aria-label="Volver a la pregunta anterior">← Atrás</button><p class="soft" id="count"></p></div>
+    <div class="qtop"><button class="back hidden" id="back" aria-label="Volver a la pregunta anterior"><span aria-hidden="true">←</span>Atrás</button><p class="soft" id="count"></p></div>
     <div class="bar"><span id="progress"></span></div>
     <h2 id="qtext"></h2>
     <div id="options"></div>
